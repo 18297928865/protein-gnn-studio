@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProteinGNN Studio — 图神经网络与蛋白质设计交互指南</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot">G</span>
+        <span>ProteinGNN Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="#why-graph">蛋白质图表示</a>
+        <a href="#applications">核心应用场景</a>
+        <a href="#demo">3D 交互演示台</a>
+        <a href="#math">点更新与边更新</a>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="theme-toggle" class="btn" title="切换深浅色主题">☀️ 浅色</button>
+        <a href="#demo" class="btn btn-primary">进入 3D 演示 ▶</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="section-badge">🧬 AI for Science · 蛋白质设计 × 图神经网络</div>
+        <h1>用<span class="gradient-text">图神经网络</span>设计全新的生命分子</h1>
+        <p>
+          蛋白质并非一维字符串，而是折叠在三维空间中的精密纳米机器。图神经网络（GNN）通过<strong>空间邻近图</strong>、<strong>边更新</strong>与<strong>点更新</strong>，直接读懂残基间的三维几何与物理相互作用，驱动了 ProteinMPNN、RFdiffusion、EGNN 等现代蛋白质设计革命。
+        </p>
+        <div class="hero-actions">
+          <a href="#demo" class="btn btn-primary">🧪 启动 ProteinMPNN 逆向折叠演示</a>
+          <a href="#why-graph" class="btn">📖 从原理图解开始</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-flow">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div>
+              <h4>3D 骨架 → 空间邻近图 (k-NN Graph)</h4>
+              <p>每个氨基酸残基是一个节点，空间距离 &lt; 10 Å 的邻近残基连成边</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div>
+              <h4>边更新 (Edge Update) → 建模化学微环境</h4>
+              <p>融合两残基的距离、相对朝向与状态，更新氢键、疏水作用等成对关系</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div>
+              <h4>点更新 (Node Update) → 感知局部结构角色</h4>
+              <p>残基聚合周围边消息，判断自己身处“疏水内核”、“亲水表面”还是“活性口袋”</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">4</div>
+            <div>
+              <h4>序列解码 / 坐标生成 → 输出全新蛋白</h4>
+              <p>自回归采样 20 种氨基酸概率分布，生成可稳定折叠并具备目标功能的序列</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section 1: Protein as a Graph -->
+  <section id="why-graph">
+    <div class="container">
+      <div class="section-badge">01 · 为什么蛋白质天然是一张图？</div>
+      <h2 class="section-title">从 3D 空间折叠到空间邻近图 G = (V, E)</h2>
+      <p class="section-desc">
+        在氨基酸一级序列上相距几十位的两个残基（例如第 3 位和第 18 位），经过三维折叠后可能紧紧贴在一起形成关键的疏水核心或二硫键。传统序列模型难以直接捕捉这种三维空间邻接，而图神经网络天然以<strong>三维空间距离</strong>建边。
+      </p>
+
+      <div class="mapping-grid">
+        <!-- Left: Visual SVG illustrating Sequence vs 3D Spatial Graph -->
+        <div class="card">
+          <h3>📐 序列相邻 vs. 三维空间相邻</h3>
+          <p>实线为肽链骨架（序列顺序），虚线为三维折叠后拉近的<strong>空间邻近边（k-NN Edges）</strong>。</p>
+          <div class="svg-box">
+            <svg viewBox="0 0 460 230" width="100%" height="100%">
+              <defs>
+                <marker id="arr-seq" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+                </marker>
+              </defs>
+              <!-- Spatial k-NN edges (dashed, glowing) -->
+              <line x1="90" y1="68" x2="108" y2="165" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <line x1="175" y1="55" x2="195" y2="168" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <line x1="175" y1="55" x2="108" y2="165" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+              <line x1="265" y1="68" x2="280" y2="162" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <line x1="265" y1="68" x2="195" y2="168" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+
+              <!-- Distance labels -->
+              <rect x="64" y="106" width="46" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+              <text x="87" y="119" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">4.8 Å</text>
+
+              <rect x="164" y="102" width="46" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+              <text x="187" y="115" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">5.2 Å</text>
+
+              <rect x="252" y="106" width="46" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+              <text x="275" y="119" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">5.6 Å</text>
+
+              <!-- Backbone curve -->
+              <path d="M 90 68 Q 132 45 175 55 Q 220 62 265 68 Q 360 72 365 118 Q 365 165 280 162 Q 238 168 195 168 Q 150 168 108 165"
+                    fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- Top strand nodes -->
+              <g>
+                <circle cx="90" cy="68" r="17" fill="#f59e0b" stroke="#fff" stroke-width="1.8"/>
+                <text x="90" y="72" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">R1</text>
+                <circle cx="175" cy="55" r="17" fill="#f59e0b" stroke="#fff" stroke-width="1.8"/>
+                <text x="175" y="59" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">R2</text>
+                <circle cx="265" cy="68" r="17" fill="#34d399" stroke="#fff" stroke-width="1.8"/>
+                <text x="265" y="72" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">R3</text>
+              </g>
+              <!-- Turn node -->
+              <g>
+                <circle cx="365" cy="118" r="17" fill="#c084fc" stroke="#fff" stroke-width="1.8"/>
+                <text x="365" y="122" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">G4</text>
+                <text x="415" y="122" text-anchor="middle" fill="#c084fc" font-size="11" font-weight="600">转角</text>
+              </g>
+              <!-- Bottom strand nodes -->
+              <g>
+                <circle cx="280" cy="162" r="17" fill="#34d399" stroke="#fff" stroke-width="1.8"/>
+                <text x="280" y="166" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">R5</text>
+                <circle cx="195" cy="168" r="17" fill="#f59e0b" stroke="#fff" stroke-width="1.8"/>
+                <text x="195" y="172" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">R6</text>
+                <circle cx="108" cy="165" r="17" fill="#f59e0b" stroke="#fff" stroke-width="1.8"/>
+                <text x="108" y="169" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">R7</text>
+              </g>
+
+              <!-- Caption -->
+              <text x="230" y="214" text-anchor="middle" fill="#94a3b8" font-size="11">
+                R1 与 R7 序列相隔 6 位，但在 3D 空间仅距 4.8 Å → GNN 直接连边传递消息
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right: Node & Edge Feature Breakdown -->
+        <div class="card">
+          <h3>🧩 蛋白质图里的“点特征”与“边特征”</h3>
+          <p>为了保证蛋白质在三维空间中<strong>任意旋转或平移，预测结果完全一致（SE(3) 不变性）</strong>，GNN 会编码相对几何量而非绝对坐标：</p>
+          <ul class="feature-list">
+            <li>
+              <strong>🔵 节点特征 h<sub>i</sub>（每个氨基酸残基）</strong><br/>
+              骨架二面角 <code class="mono">(φ, ψ, ω)</code> 的正余弦编码、局部埋藏度（周围邻居数量）、以及在已知区域时的氨基酸类型嵌入。
+            </li>
+            <li>
+              <strong>⚡ 边特征 e<sub>ij</sub>（每对空间相邻残基）</strong><br/>
+              <code class="mono">Cα-Cα</code> / <code class="mono">N-O</code> 等主链原子间欧氏距离（经高斯径向基 RBF 展开）、相对空间朝向（四元数 / 局部坐标系投影）、序列间隔 <code class="mono">|i - j|</code>。
+            </li>
+            <li>
+              <strong>🎯 为什么边更新在蛋白质设计里至关重要？</strong><br/>
+              蛋白质能否稳定折叠，取决于成对残基间的<strong>空间互补性</strong>（疏水堆积、氢键、盐桥、空间位阻）。边更新让 GNN 显式地迭代精修每一对残基的相互作用表示！
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Major Applications -->
+  <section id="applications" style="padding-top: 12px;">
+    <div class="container">
+      <div class="section-badge">02 · 核心应用场景</div>
+      <h2 class="section-title">图神经网络在蛋白质设计中的三大范式</h2>
+      <p class="section-desc">从“给定骨架填序列”到“直接从零生成三维骨架”，GNN 贯穿了现代计算蛋白质设计的核心管线。</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>🧬 1. 逆向折叠（序列设计）</h3>
+          <p>
+            已知目标 3D 骨架结构，寻找最能稳定折叠成该结构的氨基酸序列。经典代表 <strong>ProteinMPNN</strong> 使用 3 层 Encoder（交替进行边更新与点更新）编码骨架几何，再用自回归 Decoder 逐位生成氨基酸，将实验成功率从传统方法的 ~10% 提升至 50% 以上。
+          </p>
+          <div class="tag-list">
+            <span class="tag">ProteinMPNN</span>
+            <span class="tag">ESM-IF</span>
+            <span class="tag">固定骨架设计</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🌀 2. SE(3) 等变三维骨架生成</h3>
+          <p>
+            在去噪扩散或流匹配模型中，网络不仅更新节点标量特征，还利用<strong>等变图神经网络（EGNN / SE(3)-Transformer）</strong>沿残基连线方向更新三维坐标 <code class="mono">x_i</code>，保证旋转平移等变性，从而“无中生有”地创造自然界不存在的新蛋白骨架。
+          </p>
+          <div class="tag-list">
+            <span class="tag">EGNN</span>
+            <span class="tag">RFdiffusion</span>
+            <span class="tag">坐标更新</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🧲 3. 靶标结合剂与酶活性设计</h3>
+          <p>
+            将靶标蛋白（或小分子配体）与待设计蛋白合并为一张<strong>异构复合物图</strong>。跨界面连边专门建模结合能、氢键网络与电荷互补，广泛用于设计高亲和力抗体、纳米抗体、细胞因子模拟物与新型人工酶。
+          </p>
+          <div class="tag-list">
+            <span class="tag">LigandMPNN</span>
+            <span class="tag">抗体/结合剂</span>
+            <span class="tag">跨界面边更新</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive 3D Demo Studio -->
+  <section id="demo">
+    <div class="container">
+      <div class="section-badge">03 · 交互式 3D 演示台</div>
+      <h2 class="section-title">ProteinMPNN 逆向折叠实时模拟器</h2>
+      <p class="section-desc">
+        在下方 3D 画布中<strong>拖动旋转</strong>蛋白质骨架，<strong>点击任意残基</strong>查看它的三维空间微环境，并逐步运行 <strong>构图 → 边更新 → 点更新 → 自回归序列生成</strong> 全过程！
+      </p>
+
+      <div class="studio-shell">
+        <!-- Top Toolbar -->
+        <div class="studio-toolbar">
+          <div class="toolbar-group">
+            <span class="toolbar-label">选择蛋白骨架：</span>
+            <button class="btn btn-active motif-btn" data-motif="helix">α-螺旋束 (疏水内核)</button>
+            <button class="btn motif-btn" data-motif="hairpin">β-发夹折叠 (链间氢键)</button>
+            <button class="btn motif-btn" data-motif="pocket">靶标结合口袋 (配体互补)</button>
+          </div>
+
+          <div class="toolbar-group">
+            <label class="slider-wrap">
+              <span>k-NN 邻居数:</span>
+              <input id="knn-slider" type="range" min="2" max="6" value="4" />
+              <strong id="knn-val" class="mono" style="color:var(--text);">4</strong>
+            </label>
+            <label class="slider-wrap" style="margin-left:8px;">
+              <span>采样温度 T:</span>
+              <input id="temp-slider" type="range" min="0.1" max="1.0" step="0.1" value="0.2" />
+              <strong id="temp-val" class="mono" style="color:var(--text);">0.2</strong>
+            </label>
+          </div>
+        </div>
+
+        <!-- Main Studio Body -->
+        <div class="studio-body">
+          <!-- Left: 3D Interactive Canvas -->
+          <div class="viewport-pane">
+            <div class="viewport-overlay">
+              <div class="pill">🖱️ 拖动旋转 3D 结构 · 点击残基查看详情</div>
+              <div class="pill mono" id="stage-status-pill">阶段 0 · 3D 空间构图</div>
+            </div>
+
+            <canvas id="protein-canvas"></canvas>
+
+            <!-- Chemical Legend -->
+            <div class="legend-bar">
+              <span class="legend-item"><span class="dot" style="background:var(--hydrophobic)"></span>疏水 (L/I/V/F/A)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--positive)"></span>正电亲水 (K/R)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--negative)"></span>负电亲水 (D/E)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--polar)"></span>极性 (S/T/N/Q)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--special)"></span>转角特殊 (G/P)</span>
+            </div>
+
+            <!-- Stage Control Bar -->
+            <div class="stage-bar">
+              <div class="stage-steps">
+                <button class="stage-btn active" data-stage="0">0. 构建 3D 图</button>
+                <button class="stage-btn" data-stage="1">1. 边更新 (Edge)</button>
+                <button class="stage-btn" data-stage="2">2. 点更新 (Node)</button>
+                <button class="stage-btn" data-stage="3">3. 序列解码</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button id="btn-run-all" class="btn btn-primary">▶ 自动全流程演示</button>
+                <button id="btn-resample" class="btn">🎲 重新采样</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Inspector -->
+          <div class="inspector-pane">
+            <!-- Current Stage Explanation -->
+            <div class="inspector-box">
+              <h4>
+                <span id="stage-title">阶段 0：从 3D 骨架构建 k-NN 蛋白质图</span>
+                <span id="selected-badge" class="mono" style="color:var(--primary); font-size:12px;">残基 #1</span>
+              </h4>
+              <div id="stage-explain" class="stage-explain"></div>
+              <div id="stage-formula" class="formula-pill mono"></div>
+            </div>
+
+            <!-- Selected Residue Microenvironment & AA Probability -->
+            <div class="inspector-box">
+              <h4>
+                <span>当前残基微环境 &amp; 氨基酸预测概率</span>
+                <span id="env-tag" class="tag">内核疏水区</span>
+              </h4>
+              <div id="env-detail" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></div>
+              <div id="prob-list" class="prob-list"></div>
+            </div>
+
+            <!-- Generated Sequence Strip -->
+            <div class="inspector-box">
+              <h4>
+                <span>自回归生成序列 (FASTA)</span>
+                <span id="decode-progress" class="mono" style="font-size:11px; color:var(--text-muted);">0 / 16</span>
+              </h4>
+              <div id="seq-strip" class="seq-strip"></div>
+            </div>
+
+            <!-- Live Design Metrics -->
+            <div class="metrics-row">
+              <div class="metric">
+                <div id="metric-core" class="metric-val">--</div>
+                <div class="metric-lbl">微环境匹配度</div>
+              </div>
+              <div class="metric">
+                <div id="metric-conf" class="metric-val">--</div>
+                <div class="metric-lbl">平均置信度</div>
+              </div>
+              <div class="metric">
+                <div id="metric-ddg" class="metric-val">--</div>
+                <div class="metric-lbl">稳定性评估</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Deep Dive into Node & Edge Updates in Protein Design -->
+  <section id="math" style="padding-top: 12px;">
+    <div class="container">
+      <div class="section-badge">04 · 原理解析</div>
+      <h2 class="section-title">点更新与边更新如何在蛋白质设计中协同工作？</h2>
+      <p class="section-desc">对比 ProteinMPNN（序列设计）与 EGNN（3D 坐标生成）中的更新方程，看懂每一层神经网络到底在算什么。</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>⚡ 边更新（建模成对相互作用）</h3>
+          <p>当两个残基 <em>i</em> 与 <em>j</em> 在三维空间中靠近时，边更新网络将两端残基的状态与原有的距离/朝向边特征融合，持续精修它们之间的物理化学关系（如疏水堆积紧密度、氢键几何角度）。</p>
+          <div class="eq-box mono">
+            e_ij^(l+1) = LayerNorm( e_ij^(l) + MLP([ h_i^(l) ‖ e_ij^(l) ‖ h_j^(l) ]) )
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔵 点更新（感知三维微环境）</h3>
+          <p>每个残基 <em>i</em> 聚合来自其 <em>k</em> 个空间邻居的边消息与邻居状态，从而“知道”自己是被紧紧包在疏水核心里（应选 Leu/Ile/Val），还是暴露在水中（应选 Lys/Glu/Arg）。</p>
+          <div class="eq-box mono">
+            h_i^(l+1) = LayerNorm( h_i^(l) + Σ_{j∈N(i)} MLP([ h_i^(l) ‖ e_ij^(l+1) ‖ h_j^(l) ]) )
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🧭 坐标更新（SE(3) 等变移动）</h3>
+          <p>在需要设计全新三维骨架的等变图网络（如 EGNN）中，还会把更新后的边标量乘以相对位置向量 <code class="mono">(x_i - x_j)</code>，沿着原子连线施加虚拟“力”，推动骨架平滑折叠或去噪。</p>
+          <div class="eq-box mono">
+            x_i^(l+1) = x_i^(l) + Σ_{j∈N(i)} (x_i^(l) - x_j^(l)) · φ_x(e_ij^(l+1))
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      ProteinGNN Studio · 图神经网络与计算蛋白质设计交互式教学网站 · 纯前端 3D Canvas 实时模拟
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
