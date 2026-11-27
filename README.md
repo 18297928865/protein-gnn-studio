@@ -1,4 +1,4 @@
-# ProteinGNN Studio 🧬
+# [ProteinGNN Studio](https://18297928865.github.io/protein-gnn-studio) 🧬
 
 一个图文并茂、带 3D 交互演示的**图神经网络（GNN）与计算蛋白质设计**教学网站。纯前端实现（HTML5 Canvas + CSS + JavaScript），零外部依赖，开箱即用。
 
